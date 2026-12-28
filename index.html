@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Test subject</title>
-<meta name="claude:search" content="A stick man ragdoll experiment game. The player adds chemical elements to a flask, heats, freezes, shakes, zaps, spins or stirs them in any order, then injects the mixture into a stick figure and watches what happens. Minimal black line art on pale grey with coloured liquids. Also: stickman physics sandbox, mad scientist game, periodic table experiment.">
+<meta name="claude:search" content="A stick man ragdoll experiment game. The player adds chemical elements to a flask, heats, freezes, shakes, zaps, spins or stirs them in any order, then injects the mixture into a stick figure and watches what happens. A button explains the real chemistry of the chosen elements. Minimal black line art on pale grey with coloured liquids. Also: stickman physics sandbox, mad scientist game, periodic table experiment.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#e9e9e5;--ink:#141414;--red:#d92b20;--line:#c9c9c3}
@@ -29,6 +29,15 @@ h1{font-size:24px;line-height:1;margin:0 0 3px}#state{margin:0}#state.bad{color:
 #els .in{box-shadow:inset 0 0 0 3px var(--ink)}
 #act{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px}
 #go{background:var(--red);border-color:var(--red);color:#fff;font-size:18px}
+[hidden]{display:none!important}
+#why{background:var(--ink);color:#fff}
+#real{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto;padding:18px max(14px,calc(50% - 520px)) 0;-webkit-user-select:text;user-select:text;font-size:17px}
+#real h2{font-size:30px;line-height:1;margin:0 0 4px}#real>div>p{margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+#real section{background:#fff;border:2px solid var(--ink);border-radius:4px;padding:12px 14px}
+#real h3{font-size:20px;line-height:1.15;margin:0 0 7px}#real section p{margin:7px 0 0}sub{font-size:.7em;line-height:0}
+.v{display:inline-block;padding:2px 8px;border-radius:3px;font-weight:700;background:#e9e9e5}.v1{background:#f7e3a1}.v2{background:#f7c25a}.v3{background:#f0803c}.v4{background:var(--red);color:#fff}
+#real .note{margin:14px 0}#shut{position:sticky;bottom:0;display:block;width:calc(100% + 28px);margin:0 -14px;min-height:54px;border-radius:0;background:var(--ink);color:#fff}
 @media(min-width:900px){#dock{padding-inline:max(10px,calc(50% - 560px))}}
 @media(max-height:560px){#els{grid-template-rows:repeat(2,46px)}}
 </style>
@@ -39,7 +48,9 @@ h1{font-size:24px;line-height:1;margin:0 0 3px}#state{margin:0}#state.bad{color:
 <div id="dock">
 <div id="rec"></div><div id="meth"></div><div id="els"></div>
 <div id="act"><button id="empty">Empty flask</button><button id="next">New subject</button><button id="go">Inject</button></div>
+<button id="why">What would really happen?</button>
 </div>
+<div id="real" role="dialog" aria-label="What would really happen" hidden><div id="realt"></div><button id="shut">Back to the lab</button></div>
 <script>
 {
 const F={a:['#ff8a70'],e:['#ffb35c'],t:['#f7d154'],p:['#bfd05a'],d:['#6fcf97'],n:['#67cfe0'],h:['#86aeff'],g:['#b897ff'],l:['#ff8fc0'],c:['#dba58c']};
@@ -193,7 +204,7 @@ let ac;function tone(f,t='square',l=.12){try{if(!ac)return;f.forEach((h,i)=>{con
 // each element only gets the treatments that came after it went in
 function parts(){const o=[];for(const r of G.rec)if(by[r])o.push({s:r,m:[]});else o.forEach(x=>x.m.push(r));return o}
 function inject(){
-  const ps=parts(),b=subj();if(!ps.length||needle||work||!b)return;G.test++;G.done=true;
+  const ps=parts(),b=subj();if(!ps.length||needle||work||!b)return;G.test++;G.done=true;G.last=[...G.rec];
   const all=ps.map(x=>x.s),re=RX.filter(r=>r.k.every(k=>all.includes(k))&&r.k.every(k=>ps.find(p=>p.s===k).m.length));
   needle={y:TOP-60,ps,re,t:0,cs:ps.map(p=>by[p.s].c)};tone([300,350]);paint()}
 function react(b,ps,re,cs){
@@ -314,7 +325,239 @@ function draw(){X.setTransform(dpr*Z,0,0,dpr*Z,0,0);X.lineCap='round';X.lineJoin
   for(const b of B)if(b.k==='man')drawMan(b);
   if(needle){const n=needle;X.save();X.translate(n.x,n.y);X.rotate(.75);Li([[0,-1600],[0,-92]],5,I);Li([[0,0],[0,-24]],2.500,I);X.fillStyle='#fff';X.fillRect(-9,-76,18,52);const f=n.t?Math.max(0,1-n.t/30):1;n.cs.forEach((c,i)=>{X.fillStyle=c;const h=50*f/n.cs.length;X.fillRect(-9,-24-h*(i+1),18,h+.5)});X.lineWidth=3.500;X.strokeStyle=I;X.strokeRect(-9,-76,18,52);Li([[-15,-92],[15,-92]],5,I);Li([[0,-92],[0,-24-50*f]],4,I);X.restore()}
   for(const f of fx){X.globalAlpha=Math.min(1,f.l/14);if(f.s){Li(f.s,6,I);Li(f.s,2.500,'#f7d154')}else if(f.ring){X.beginPath();X.arc(f.x,f.y,f.R*(1-f.l/(f.thin?20:16)),0,7);X.lineWidth=f.thin?2:7;X.strokeStyle=I;X.stroke()}else if(f.w){X.font='700 22px "Barlow Semi Condensed",sans-serif';X.fillStyle=f.c;X.fillText(f.w,f.x,f.y)}else Ci(f.x,f.y,f.r,f.c)}X.globalAlpha=1}
+/* ---------- what would really happen: textbook chemistry, with specific entries first and general rules after ---------- */
+// melting and boiling points in C, elements 1 to 99 (rounded, null = never measured properly)
+const MB='-259 -253|-272 -269|181 1342|1287 2469|2076 3927|3642 3642|-210 -196|-219 -183|-220 -188|-249 -246|98 883|650 1090|660 2470|1414 3265|44 281|115 445|-102 -34|-189 -186|64 759|842 1484|1541 2836|1668 3287|1910 3407|1907 2671|1246 2061|1538 2861|1495 2927|1455 2730|1085 2562|420 907|30 2400|938 2833|615 615|221 685|-7 59|-157 -153|39 688|777 1377|1522 3345|1855 4377|2477 4744|2623 4639|2157 4265|2334 4150|1964 3695|1555 2963|962 2162|321 767|157 2072|232 2602|631 1587|450 988|114 184|-112 -108|28 671|727 1845|920 3464|795 3443|935 3130|1024 3074|1042 3000|1072 1900|826 1529|1312 3000|1356 3123|1407 2562|1461 2600|1529 2868|1545 1950|824 1196|1652 3402|2233 4603|3017 5455|3422 5555|3186 5590|3033 5010|2446 4130|1768 3825|1064 2970|-39 357|304 1473|327 1749|271 1564|254 962||-71 -62||700 1500|1050 3200|1750 4788|1568 4027|1132 4131|639 4000|640 3228|1176 2600|1340 3110|986 2627|900 1470|860 996'.split('|').map(x=>x?x.split(' ').map(Number):null);
+const FM=Object.fromEntries(NM.map(([s,,f])=>[s,f])),NON=new Set('H B C N O F Si P S Cl Ge As Se Br Sb Te I'.split(' ')),HAL=['F','Cl','Br','I'],RARE=s=>by[s].z>=100||s==='At'||s==='Fr',RAD=s=>{const z=by[s].z;return z>=84||z===43||z===61},isM=s=>!NON.has(s)&&FM[s]!=='g';
+const kv=t=>Object.fromEntries(t.trim().split(/\s+/).map(x=>x.split(':')));
+const OX=kv('Li:Li2O Na:Na2O2 K:KO2 Rb:RbO2 Cs:CsO2 Be:BeO Mg:MgO Ca:CaO Sr:SrO Ba:BaO Ra:RaO Sc:Sc2O3 Ti:TiO2 V:V2O5 Cr:Cr2O3 Mn:Mn3O4 Fe:Fe2O3 Co:Co3O4 Ni:NiO Cu:CuO Zn:ZnO Y:Y2O3 Zr:ZrO2 Nb:Nb2O5 Mo:MoO3 Tc:Tc2O7 Ru:RuO2 Rh:Rh2O3 Pd:PdO Ag:Ag2O Cd:CdO Hf:HfO2 Ta:Ta2O5 W:WO3 Re:Re2O7 Os:OsO4 Ir:IrO2 Hg:HgO Al:Al2O3 Ga:Ga2O3 In:In2O3 Sn:SnO2 Tl:Tl2O Pb:PbO Bi:Bi2O3 Ce:CeO2 Pr:Pr6O11 Tb:Tb4O7 Ac:Ac2O3 Th:ThO2 Pa:Pa2O5 U:U3O8 Np:NpO2 Pu:PuO2 Am:AmO2 Cm:Cm2O3 Bk:BkO2 Cf:Cf2O3 Es:Es2O3');
+const SU=kv('Li:Li2S Na:Na2S K:K2S Rb:Rb2S Cs:Cs2S Be:BeS Mg:MgS Ca:CaS Sr:SrS Ba:BaS Sc:Sc2S3 Ti:TiS2 Cr:Cr2S3 Mn:MnS Fe:FeS Co:CoS Ni:NiS Cu:Cu2S Zn:ZnS Y:Y2S3 Zr:ZrS2 Nb:NbS2 Mo:MoS2 Ru:RuS2 Pd:PdS Ag:Ag2S Cd:CdS Hf:HfS2 Ta:TaS2 W:WS2 Re:ReS2 Os:OsS2 Pt:PtS2 Hg:HgS Al:Al2S3 Ga:Ga2S3 In:In2S3 Sn:SnS Tl:Tl2S Pb:PbS Bi:Bi2S3 Eu:EuS Th:ThS2 U:US2');
+// how many of F, Cl, Br, I each metal atom takes (0 = no simple formula to quote)
+const HX=kv('Sc:3333 Ti:4444 V:5433 Cr:3333 Mn:3222 Fe:3332 Co:3222 Ni:2222 Cu:2221 Zn:2222 Y:3333 Zr:4444 Nb:5555 Mo:6533 Tc:6400 Ru:5333 Rh:3333 Pd:2222 Ag:2111 Cd:2222 Hf:4444 Ta:5555 W:6650 Re:7500 Os:6440 Ir:6333 Pt:6444 Au:3331 Hg:2222 Al:3333 Ga:3333 In:3333 Sn:4444 Tl:3111 Pb:2222 Bi:3333 Eu:3332 Ac:3333 Th:4444 Pa:5555 U:6443 Np:6443 Pu:6333');
+const sub1=n=>n>1?n:'',hx=(m,h)=>{const n=+(FM[m]==='a'?1:FM[m]==='e'?2:HX[m]?HX[m][HAL.indexOf(h)]:3);return n?m+h+sub1(n):''};
+// specific entries: pair | product | vigour 0 to 4 | text
+const PR={};`H O|H2O|4|Burns with a loud bang and makes plain water. It needs a spark or flame first. Hydrogen fuel cells do the same thing slowly to make electricity.
+H F|HF|4|Explodes on contact, even in the dark and very cold. The result is a dangerous acid.
+H Cl|HCl|4|Sits quietly in the dark, but bright light or a spark sets it off. The gas dissolves in water to make hydrochloric acid, the acid in your stomach.
+H Br|HBr|2|Combines when heated, more gently than chlorine does.
+H I|HI|1|Slow, and never finishes. It keeps running backwards as well as forwards, a classic example of a reversible reaction.
+H N|NH3|1|Nothing happens at room temperature. At high pressure and about 450 °C, over iron, some of it becomes ammonia. That is the Haber process, which makes fertiliser for much of the world's food.
+H C|CH4|1|Very slow, even when hot, unless there is a catalyst. The product is methane, the main part of natural gas.
+H S|H2S|1|Combines when heated. The product smells of rotten eggs and is poisonous.
+H Se|H2Se|1|Combines slowly when hot. The product smells awful and is very poisonous.
+O N|NO|0|This is ordinary air, so nothing happens. Only extreme heat, such as lightning or a car engine, forces them together.
+O C|CO2|2|Carbon burns once it is hot enough. That is a charcoal barbecue. With too little oxygen you get poisonous carbon monoxide instead.
+O S|SO2|2|Sulfur melts, then burns with a blue flame. The gas is choking and is one cause of acid rain.
+O P|P4O10|4|White phosphorus catches fire by itself in air. Red phosphorus needs heating, and is used on the side of matchboxes.
+O Si|SiO2|1|A thin layer of silica forms on the surface and protects the rest. Sand and quartz are the same compound.
+O B|B2O3|1|Burns with a green flame when very hot. The oxide is used in heatproof glass.
+O F||0|They do not combine when simply mixed. Both want electrons and neither gives them up easily.
+O Cl||0|No reaction when mixed. Chlorine oxides exist but are unstable, and are made in other ways.
+O Br||0|No reaction when mixed. Both are trying to take electrons.
+O I||0|No reaction when mixed. Iodine oxide has to be made in other ways.
+O Ge|GeO2|1|Oxidises when heated.
+O As|As2O3|2|Burns with a blue flame when heated. The white powder is a famous poison from old murder mysteries.
+O Se|SeO2|2|Burns with a blue flame and a smell of rotten radishes.
+O Sb|Sb2O3|1|Burns when hot. The oxide is used in flame-proofing.
+O Te|TeO2|1|Burns with a blue-green flame when heated.
+C F|CF4|2|Reacts to make very stable molecules. Carbon and fluorine in long chains is Teflon, the non-stick pan coating.
+C Cl||0|No direct reaction. The two are joined in plastics such as PVC, but by other routes.
+C Br||0|No direct reaction.
+C I||0|No direct reaction. Charcoal does soak up iodine onto its surface, though.
+C N||0|No direct reaction. Nitrogen's triple bond is one of the strongest there is.
+C S|CS2|1|Only combines when very hot. The product is a smelly liquid that catches fire easily.
+C Si|SiC|1|At over 1,600 °C they form silicon carbide, nearly as hard as diamond. It is used in sandpaper and brake discs.
+C B|B4C|1|At furnace heat they form boron carbide, one of the hardest materials known. It is used in body armour.
+C P||0|No useful reaction.
+B N|BN|1|Needs furnace heat. One form is slippery like graphite, another is nearly as hard as diamond.
+Si N|Si3N4|1|Needs about 1,300 °C or more. Makes a very tough ceramic used in bearings and engine parts.
+P N||0|No direct reaction.
+S N||0|No direct reaction.
+N F||0|Does not combine when simply mixed.
+N Cl||0|Does not combine directly.
+N Br||0|Does not combine directly.
+N I||0|Does not combine directly.
+Si F|SiF4|3|Silicon catches fire in fluorine, even when cold.
+B F|BF3|3|Boron catches fire in fluorine.
+S F|SF6|3|Burns to give a very heavy, very unreactive gas. It is used to insulate high-voltage switches.
+S Cl|S2Cl2|1|Reacts when warmed, giving a smelly yellow liquid used in making rubber.
+S Br|S2Br2|1|Combines to give a red liquid.
+S I||0|They mix when melted but form no stable compound.
+P F|PF5|4|Reacts violently.
+P Cl|PCl3|3|Phosphorus catches fire in chlorine.
+P Br|PBr3|3|Reacts fast and gives off a lot of heat.
+P I|PI3|2|Combines easily and gets hot.
+P S|P4S3|2|Combines when heated. This compound is in the tip of strike-anywhere matches.
+As S|As4S4|1|Forms realgar, a red mineral once used as paint. It is poisonous.
+Sb S|Sb2S3|1|Forms stibnite, the black mineral used as eyeliner in ancient Egypt.
+Se S||0|They mix when melted. Selenium sulfide is made in other ways and used in dandruff shampoo.
+Si Ge||1|They blend in any proportion when melted. The mixture is used in fast computer chips.
+Sb Te|Sb2Te3|1|Forms when melted together. Used in tiny electric coolers.
+Ge Te|GeTe|1|Forms when melted together. Related materials store data on rewritable discs.
+Cl F|ClF3|2|Combines when warmed. The product is so reactive it can set fire to glass and concrete.
+Br F|BrF3|3|Reacts straight away.
+I F|IF5|3|Reacts straight away at room temperature.
+Cl Br|BrCl|2|They mix and partly combine, and the reaction keeps running both ways.
+Cl I|ICl|2|Combines easily into a dark red-brown solid.
+Br I|IBr|2|Combines into a dark solid.
+Xe F|XeF2|1|A real surprise. Noble gases were thought to react with nothing until 1962. With heat or strong light, xenon and fluorine make white crystals.
+Kr F|KrF2|1|Only just works, using electric sparks at very low temperatures. The product falls apart when warmed.
+Rn F||1|Radon does seem to form a fluoride, but it is so radioactive that little is known about it.
+Na Cl|NaCl|4|Hot sodium burns in chlorine with a bright yellow light. A metal that explodes in water and a poisonous gas turn into table salt.
+Fe O|Fe2O3|1|Slow rusting, but only if water is there too. Fine iron wool burns with bright sparks when lit.
+Fe S|FeS|2|Heat it and it glows red all the way through, even after the heat is taken away. A favourite school experiment. The product is no longer magnetic.
+Mg O|MgO|3|Once lit, it burns with a white light so bright it can damage your eyes. Used in fireworks and flares.
+Al O|Al2O3|1|A thin oxide skin forms at once and protects the metal. That is why foil does not rust. Rubies and sapphires are the same compound with a trace of colour.
+Cu O|CuO|1|Turns black when heated. Left outdoors for years, copper goes green instead, like the Statue of Liberty.
+Ti O|TiO2|1|A protective skin forms, so titanium hardly corrodes. The oxide is the white in paint and sun cream.
+Ag O|Ag2O|0|Almost nothing. Silver tarnish comes from sulfur in the air, not oxygen.
+Ag S|Ag2S|2|Turns black at room temperature. This is tarnish.
+Hg S|HgS|2|Combines at room temperature. The red form is cinnabar, an old paint pigment.
+Hg O|HgO|1|Forms slowly near 350 °C, then breaks apart again if you heat it more. That is how oxygen was discovered.
+Au O||0|Nothing. Gold does not react with oxygen, so it stays shiny for thousands of years.
+Au S||0|Nothing you would notice, which is why gold does not tarnish.
+Pt O||0|Nothing at room temperature. Platinum is chosen for jewellery and lab equipment because of this.
+Pt S|PtS2|1|Only reacts when strongly heated.
+Zn S|ZnS|3|Powders react fast with a flash once lit. The product glows and was used in old TV screens.
+Al I|AlI3|3|Starts slowly, then bursts into purple smoke. The purple is iodine turning to gas.
+Al Br|AlBr3|3|Bursts into flames after a short wait.
+Al N|AlN|1|Needs high heat. The product carries heat away well, so it is used under electronic parts.
+Al C|Al4C3|1|Only at high heat.
+Fe C||1|Dissolves into molten iron. Less than about 2% carbon makes steel, the most used metal in the world.
+W C|WC|1|Needs furnace heat. Tungsten carbide is hard enough for drill tips.
+Ti C|TiC|1|Needs furnace heat. Gives a very hard ceramic used in cutting tools.
+Ca C|CaC2|1|Needs about 2,000 °C. The product fizzes in water and once fuelled miners' lamps.
+Ti N|TiN|1|Titanium burns in pure nitrogen when hot, which very few things do. The product is the gold-coloured coating on drill bits.
+Li N|Li3N|2|Lithium is unusual. It slowly reacts with nitrogen even at room temperature, which hardly any other metal does.
+Mg N|Mg3N2|2|Burning magnesium keeps burning in nitrogen.
+Pd H||2|Palladium soaks up about 900 times its own volume of hydrogen, like a metal sponge.
+Mg H|MgH2|1|Needs heat and high pressure. Studied as a way to store hydrogen.
+Ga N|GaN|1|Made in other ways, not by simple mixing. It is what makes white and blue LEDs work.
+Ga As|GaAs|1|Forms when melted together. Used in phone chips and in solar panels on spacecraft.
+In P|InP|1|Forms under heat and pressure. Used in lasers for fibre broadband.
+Cd Te|CdTe|1|Forms when heated. Used in some solar panels.
+Cd Se|CdSe|1|Forms when heated. Tiny crystals of it glow different colours depending on their size.
+Bi Te|Bi2Te3|1|Forms when melted. Pumps heat when electricity flows, so it is used in mini fridges.
+Pb Te|PbTe|1|Forms when melted. Has powered space probes by turning heat into electricity.
+Mg Si|Mg2Si|2|Combines when heated.
+Mg B|MgB2|1|Forms when heated. It carries electricity with no resistance at about -234 °C.
+Pb O|PbO|1|Hot lead slowly forms a yellow oxide. Lead compounds are poisonous.
+Pb I|PbI2|1|Forms a bright yellow solid.
+U F|UF6|3|Reacts strongly. This compound turns to gas easily, which matters in making nuclear fuel.
+Cu Sn||1|Melt them together for bronze. It is harder than either metal and gave the Bronze Age its name.
+Cu Zn||1|Melt them together for brass, used in trumpets, taps and zips.
+Cu Ni||1|Melt them together for the silver-coloured metal in many coins.
+Cu Au||1|Blend when melted. More copper makes the gold redder, which is rose gold.
+Cu Ag||1|Blend when melted. Sterling silver is 92.5% silver, and the rest is usually copper.
+Cu Al||1|Blend when melted. A little copper makes aluminium strong enough for aircraft.
+Cu Be||1|Makes a springy alloy used for tools that do not spark.
+Au Ag||1|Blend in any proportion. The natural mixture is electrum, used for some of the first coins.
+Au Pd||1|Blend when melted to make white gold.
+Au Al|AuAl2|1|Forms a bright purple compound. It is a known cause of failure in microchips.
+Fe Cr||1|Blend when melted. With enough chromium, about 11% or more, you get stainless steel.
+Fe Ni||1|Blend when melted. Many meteorites are natural iron and nickel.
+Fe Zn||1|Dip steel in molten zinc and the coating protects it from rust. That is galvanising.
+Fe Pb||0|They barely mix, even when both are molten. Lead just sinks.
+Fe Mn||1|Blend when melted. Makes very tough steel for railway crossings and safes.
+Fe W||1|Blend when melted. Makes steel that stays hard when red hot.
+Ni Cr||1|Blend when melted. This is the glowing wire in toasters.
+Ni Ti|NiTi|1|Makes a metal that remembers its shape. Bend it, warm it, and it springs back.
+Ni Al|Ni3Al|2|Combines with a lot of heat once started. Strengthens jet engine blades.
+Sn Pb||1|Melts at a lower temperature than either metal. This was the usual solder until lead was phased out.
+Sn Bi||1|Makes a blend that melts below 140 °C.
+Na K||2|Mix solid with solid and you get a liquid metal. It catches fire easily and has cooled nuclear reactors.
+Ga In||1|Press them together and they go liquid at room temperature.
+Ga Al||2|Liquid gallium seeps into aluminium and makes it crumble in your fingers. This is why gallium is not allowed on planes.
+Sm Co|SmCo5|1|Makes powerful magnets that work even when very hot.
+Nd Fe||1|With a little boron added, this makes the strongest magnets you can buy.
+Nb Ti||1|Makes the superconducting wire in hospital MRI scanners.
+Nb Sn|Nb3Sn|1|Makes a superconductor for very strong magnets.
+Pt Ir||1|Blend when melted. The official kilogram was made of this until 2019.
+La Ni|LaNi5|1|Makes a metal that soaks up hydrogen, used in rechargeable batteries.
+Hg Au||2|Mercury dissolves gold into a soft paste. Miners have used this to collect gold, and it poisons people and rivers.
+Hg Ag||2|Makes an amalgam, once the standard dental filling.
+Hg Al||2|Mercury strips away aluminium's protective skin, and white fibres of oxide grow out of the metal.
+Hg Fe||0|Mercury does not dissolve iron, which is why it was shipped in iron flasks.
+Hg Na||3|Dissolves with a lot of heat and sometimes a flash.`.split('\n').forEach(l=>{const[k,p,v,t]=l.split('|');PR[k.split(' ').sort().join()]={p,v:+v,t,known:1}});
+// three or more together
+const TR=`Fe Cr Ni|Stainless steel|Melted together, these make the usual stainless steel for cutlery and sinks.
+Fe Cr C|Stainless steel|Melted together, these make the hard stainless steel used for knives.
+Nd Fe B|Nd2Fe14B|The strongest permanent magnets, found in headphones and electric cars.
+Y Ba Cu O|YBa2Cu3O7|Baked together as powders, these make a superconductor that can hover over a magnet when cooled with liquid nitrogen.
+Be Al Si O|Be3Al2Si6O18|This is the mineral beryl. A trace of chromium turns it green, and then it is an emerald.
+Al Si O|Aluminium silicate|The basis of clay and many rocks.
+Ca C O|CaCO3|Limestone, chalk and seashells.
+Na C O|Na2CO3|Washing soda, used in making glass.
+Ca Si O|Calcium silicate|A main ingredient of cement.
+Ca S O|CaSO4|With some water, this is gypsum, used for plaster and plaster casts.
+Ca P O|Calcium phosphate|With a little hydrogen as well, this is the mineral in your bones and teeth.
+Ba S O|BaSO4|Swallowed safely before some hospital X-rays, because it does not dissolve and shows up clearly.
+Cu S O|CuSO4|With water, this makes bright blue crystals, a school favourite.
+Mg S O|MgSO4|With water, this is Epsom salts.
+Li Co O|LiCoO2|The material in many phone batteries.
+In Sn O|Indium tin oxide|See-through and conducts electricity, so it coats touchscreens.
+Na H O|NaOH|Sodium in water fizzes and may explode, leaving sodium hydroxide, which is used to make soap.
+H S O|H2SO4|Sulfuric acid, found in car batteries. Factories make it in several careful steps.
+C H O|Organic chemistry|Sugar, vinegar, alcohol and wood are all just these three elements. Mixing the elements will not make them, though. How the atoms are joined is everything.
+C H O N|The chemistry of life|About 96% of your body is these four elements. Putting them in a flask gets you nowhere near a person.
+Ti Al V|Aircraft titanium|A light, strong alloy used in jet engines and replacement hips.
+Au Ag Cu|Jewellery gold|Most gold jewellery is a blend like this, because pure gold is too soft.
+Cu Zn Ni|Nickel silver|Looks like silver but contains none. Used for zips and musical instruments.
+Na Al F|Na3AlF6|Cryolite, used molten to extract aluminium.`.split('\n').map(l=>{const[k,p,t]=l.split('|');return{k:k.split(' '),p,t}});
+const vig=(a,h)=>({a:3,e:a==='Be'?1:2,l:2,c:2,t:1,p:1,d:1}[FM[a]])+(h==='F'?1:h==='I'?-1:['K','Rb','Cs'].includes(a)?1:0);
+const DULL=new Set('Au Pt Ir Rh Ru Os Pd Ag'.split(' ')),HARD=new Set('Ti Zr Hf V Nb Ta Cr Mo W'.split(' '));
+function pair(a,b){
+  const hit=PR[[a,b].sort().join()],A=by[a].n,L=s=>by[s].n.toLowerCase();if(hit)return{...hit};
+  const r=[a,b].find(RARE);if(r)return{p:'',v:-1,t:by[r].z>=100?`Nobody has seen this. ${by[r].n} has only been made in amounts far too small to see, and it soon decays into other elements.`:`Nobody has seen this. ${by[r].n} is so radioactive that no one has ever collected enough to look at.`};
+  const g=[a,b].find(s=>FM[s]==='g');if(g){const o=g===a?b:a;return{p:'',v:0,t:FM[o]==='g'?'Nothing. Both are noble gases with full outer shells, so neither needs to share or swap electrons.':`Nothing. ${by[g].n} has a full outer shell of electrons, so it has no reason to react with ${L(o)}.`}}
+  const ma=isM(a),mb=isM(b);
+  if(ma&&mb){if(a==='Hg'||b==='Hg'){const o=a==='Hg'?b:a;return FM[o]==='t'&&!['Zn','Cd'].includes(o)?{p:'',v:0,t:`Little or nothing. Most metals in the middle of the table, such as ${L(o)}, do not dissolve easily in mercury.`}:{p:'',v:1,t:`Mercury is liquid at room temperature and dissolves many metals. The mixture is called an amalgam.`}}
+    return{p:'',v:1,t:`No reaction in the flask. Both are metals, and metals give electrons away, so neither will take them. ${FM[a]==='a'!==(FM[b]==='a')?'Alkali metals often refuse to mix with other metals even when molten.':'Melted together they may blend into an alloy, or set as separate patches if their atoms do not fit together well.'}`}}
+  if(ma!==mb){const m=ma?a:b,x=ma?b:a,M1=by[m].n,X1=L(x);
+    if(HAL.includes(x)){const n=hx(m,x),v=Math.max(1,Math.min(4,DULL.has(m)?1:vig(m,x)));return{p:n,v,t:`${/[4-9]$/.test(n)?`${M1} and ${X1} share electrons and join up`:`${M1} gives electrons to ${X1}, and the two stick together`} as a ${X1.replace(/ine$/,'ide')}. ${v>3?'Expect flames or worse.':v>2?'It would react fast and get very hot.':v>1?'It reacts readily, especially when warm.':'It normally needs heating to get going.'}${x==='F'&&['Ni','Cu','Al','Fe'].includes(m)?' A tough skin forms on the metal and slows it down.':''}`}}
+    if(x==='O'){const n=OX[m]||(FM[m]==='l'?m+'2O3':''),v=DULL.has(m)?1:({K:3,Rb:4,Cs:4,Ba:3,Eu:2,Ce:2,La:2,Na:2,Li:2,Ca:2,Sr:2})[m]||1;return{p:n,v,t:v>3?`${M1} catches fire by itself in air.`:v>2?`${M1} tarnishes in seconds and can catch fire.`:v>1?`${M1} tarnishes in air and burns brightly if heated.`:DULL.has(m)?`Very little. ${M1} is one of the least reactive metals, and only forms an oxide when strongly heated.`:`A thin layer of oxide forms on the surface. As a fine powder or when very hot, ${L(m)} will react much faster.`}}
+    if(x==='S')return{p:SU[m]||(FM[m]==='l'?m+'2S3':''),v:FM[m]==='a'?3:m==='Au'?0:1,t:FM[m]==='a'?`Reacts strongly when warmed, forming a sulfide.`:`Forms a sulfide when heated. Many metals are dug out of the ground as sulfides.`};
+    if(x==='H'){if(FM[m]==='a')return{p:m+'H',v:1,t:`Combines when heated. Unusually, hydrogen takes an electron here instead of giving one away.`};if(['Ca','Sr','Ba'].includes(m))return{p:m+'H2',v:1,t:'Combines when heated. The product fizzes in water and gives the hydrogen back.'};if(HARD.has(m)&&!['Cr','Mo','W'].includes(m)||FM[m]==='l'||['Sc','Y','Th','U','Pu'].includes(m))return{p:'',v:1,t:`Hot ${L(m)} soaks up hydrogen, which squeezes in between the metal atoms and makes it brittle.`};return{p:'',v:0,t:`Very little. ${M1} does not form a simple compound with hydrogen under normal conditions.`}}
+    if(x==='N'){if(['Ca','Sr','Ba'].includes(m))return{p:m+'3N2',v:1,t:'Combines when hot to form a nitride.'};if(HARD.has(m)||FM[m]==='l'||['Sc','Y','Th','U','Pu'].includes(m))return{p:'',v:1,t:`Forms a nitride, but only at high heat. Nitrogen atoms are held in pairs by a very strong bond.`};return{p:'',v:0,t:`Nothing. Nitrogen's atoms are locked together by a strong triple bond, and ${L(m)} cannot break it under normal conditions.`}}
+    if(x==='C'){if(HARD.has(m))return{p:'',v:1,t:'Forms a very hard, heat-resistant carbide, but only at furnace temperatures.'};if(['Cu','Ag','Au','Zn','Cd','Hg','Sn','Pb','Bi','Tl','In','Ga'].includes(m))return{p:'',v:0,t:`Nothing. ${M1} and carbon hardly mix, even when the metal is molten.`};return{p:'',v:1,t:'No reaction at room temperature. At very high heat some carbon may dissolve in the metal or form a carbide.'}}
+    if(['Al','Ga','In'].includes(m)&&['P','As','Sb'].includes(x))return{p:m+x,v:1,t:'Forms a semiconductor when heated together, the kind of material used in LEDs, lasers and fast chips.'};
+    if(['Zn','Cd','Hg'].includes(m)&&['Se','Te'].includes(x))return{p:m+x,v:1,t:'Forms a semiconductor when heated together.'};
+    return{p:'',v:1,t:`Nothing at room temperature. Heated strongly, ${L(m)} and ${X1} may combine into ${['P','Se','Te'].includes(x)?'a '+{P:'phosphide',Se:'selenide',Te:'telluride'}[x]:'a compound that is part metal, part ceramic'}.`}}
+  const h=HAL.includes(a)?a:HAL.includes(b)?b:'';if(h){const o=h===a?b:a,n={B:'3333',Si:'4444',Ge:'4444',As:'5333',Sb:'5333',Se:'6440',Te:'6444'}[o],q=n&&+n[HAL.indexOf(h)];if(q)return{p:o+h+q,v:h==='F'?3:h==='I'?1:2,t:`They share electrons to form small molecules. ${h==='F'?'Fluorine attacks almost everything, so this one is fierce.':'It usually needs some warmth to start.'}`};return{p:'',v:0,t:'No easy direct reaction.'}}
+  if(a==='H'||b==='H')return{p:'',v:0,t:`Nothing when mixed. Compounds of hydrogen and ${L(a==='H'?b:a)} exist, but have to be made in roundabout ways.`};
+  if(a==='N'||b==='N')return{p:'',v:0,t:'Nothing. Nitrogen gas is held together by a strong triple bond and mostly refuses to react.'};
+  return{p:'',v:1,t:'Nothing at room temperature. Melted together they may mix or form a semiconductor.'};
+}
+const VT={'-1':'Unknown','0':'No reaction','1':'Slow, or needs heat','2':'Reacts','3':'Vigorous','4':'Violent'};
+const fo=f=>/^(?:[A-Z][a-z]?\d*)+$/.test(f)&&/\d|^([A-Z][a-z]?){2,}$/.test(f)?f.replace(/\d+/g,'<sub>$&</sub>'):f;
+const state=(s,t)=>{const m=MB[by[s].z-1];return!m?'':t<m[0]?'solid':t<m[1]?'liquid':'gas'};
+function solo(s){const f=FM[s],n=by[s].n;if(by[s].z>=100)return`${n} has only ever been made in amounts too small to see, so nobody knows what it looks like.`;if(s==='At'||s==='Fr')return`${n} is so radioactive that nobody has ever collected enough to see.`;
+  const w={Li:'It fizzes steadily in water.',Na:'In water it melts, fizzes and can explode.',K:'In water it bursts into lilac flames.',Rb:'It catches fire in air and explodes in water.',Cs:'It catches fire in air and explodes in water.'}[s];
+  const sp={H:'It is the lightest gas and burns easily.',C:'It can be soft black graphite or hard clear diamond.',N:'It makes up 78% of the air.',O:'It makes up 21% of the air and helps things burn.',P:'The white form catches fire by itself in air.',S:'It is a yellow solid that burns with a blue flame.',Se:'Your body needs a tiny amount, but more is poisonous.',Hg:'It is the only metal that is liquid at room temperature. Its vapour is poisonous.',Ga:'It would melt in your hand.',Au:'It does not rust or tarnish.'}[s];
+  const st=state(s,20);return`At room temperature ${n.toLowerCase()} is a ${st}. `+(w||sp||{e:'It reacts with air and, except for beryllium and magnesium, fizzes in water.',t:'It is a metal, and a good conductor of heat and electricity.',p:'It is a fairly soft metal.',d:'It is a metalloid, partway between a metal and a nonmetal.',h:'It is very reactive and poisonous, because it needs just one more electron.',g:'It hardly reacts with anything.',l:'It is a silvery metal that slowly tarnishes in air.',c:'It is a heavy metal.'}[f])+(RAD(s)?' It is radioactive.':'')}
+function real(rec){
+  const ps=[];let act=[];for(const r of rec){if(by[r])ps.push({s:r,m:[]});else{ps.forEach(x=>x.m.push(r));act.push(r)}}
+  const e=ps.map(p=>p.s),out=[],pr=[];for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const w=!isM(e[i])&&isM(e[j]);pr.push({a:e[w?j:i],b:e[w?i:j],both:ps[j].m,...pair(e[i],e[j])})}
+  pr.sort((x,y)=>y.v-x.v);const tr=TR.filter(t=>t.k.every(k=>e.includes(k))).sort((a,b)=>b.k.length-a.k.length);
+  const card=(h,tag,v,t)=>`<section><h3>${h}</h3>${tag?`<span class="v v${v}">${tag}</span>`:''}<p>${t}</p></section>`;
+  if(e.length===1)out.push(card(by[e[0]].n,'Nothing to react with',0,solo(e[0])));
+  tr.slice(0,2).forEach(t=>out.push(card(t.k.map(k=>by[k].n).join(' + ')+' &rarr; '+fo(t.p),'Known combination',2,t.t)));
+  pr.forEach(p=>{let x='';if(p.v===1&&p.both.includes('heat')&&!(isM(p.a)&&isM(p.b)))x=' You heated these two together, which is the right idea, though some need far more than a lab burner.';else if(p.v===0&&[p.a,p.b].sort().join()==='N,O'&&p.both.includes('zap'))x=' Your zap is a small version of lightning, so a little would form.';else if(p.v>=3&&(p.both.includes('zap')||p.both.includes('heat')))x=` Your ${p.both.includes('zap')?'spark':'heating'} would very likely set it off.`;
+    out.push(card(`${by[p.a].n} + ${by[p.b].n}${p.p?' &rarr; '+fo(p.p):''}`,p.v===1&&!p.p&&isM(p.a)&&isM(p.b)&&![p.a,p.b].includes('Hg')&&[p.a,p.b].sort().join()!=='Ga,In'?'Can only blend if melted':VT[p.v],p.v,p.t+x))});
+  if(pr.length>1&&pr[0].v>1)out.push(card('Which goes first?','',0,`In a real mixture the pairs compete. ${by[pr[0].a].n} and ${by[pr[0].b].n.toLowerCase()} are the most eager here, so they would probably use each other up before the slower ones got going.`));
+  const mt=[];const heat=ps.filter(p=>p.m.includes('heat')&&MB[by[p.s].z-1]),cold=ps.filter(p=>p.m.includes('freeze')&&MB[by[p.s].z-1]);
+  if(heat.length)mt.push(`<b>Heating</b> to about 1,000 °C: `+heat.map(p=>{const a=state(p.s,20),b=state(p.s,1000),m=MB[by[p.s].z-1];return`${by[p.s].n.toLowerCase()} ${a===b?`stays a ${a}${a==='solid'?` (melts near ${m[0].toLocaleString('en-GB')} °C)`:''}`:`turns to ${b==='gas'?'gas':'liquid'}`}`}).join(', ')+'. Heat also makes particles hit each other faster and harder, which speeds up reactions.');
+  if(cold.length)mt.push(`<b>Freezing</b> with liquid nitrogen at -196 °C: `+cold.map(p=>{const a=state(p.s,20),b=p.s==='N'?'liquid':state(p.s,-196);return`${by[p.s].n.toLowerCase()} ${a===b?'stays a '+a:'turns '+(b==='gas'?'to gas':b)}`}).join(', ')+'. Cold slows most reactions right down.');
+  if(act.includes('stir')||act.includes('shake'))mt.push(`<b>${act.includes('stir')?'Stirring':'Shaking'}</b> brings more particles into contact, so a reaction goes faster. It does not create a new one.`);
+  if(act.includes('zap'))mt.push('<b>Zapping</b> can split molecules apart, and a spark can light anything flammable. It does little to a lump of metal except warm it.');
+  if(act.includes('spin'))mt.push('<b>Spinning</b> is what a centrifuge does. It separates a mixture, with the densest parts at the outside. It does not cause a reaction.');
+  if(mt.length)out.push(card('What your methods really do','',0,mt.join('</p><p>')));
+  const rd=e.filter(RAD);if(rd.length)out.push(card('Radioactive','',0,`${rd.map(s=>by[s].n).join(', ')} would give off radiation whatever you mixed it with. Chemistry cannot switch that off.`));
+  const rough=pr.some(p=>!p.known&&p.v>=0);
+  return `<h2>What would really happen</h2><p>${e.map(s=>by[s].n).join(', ')}</p><div class="cards">${out.join('')}</div><p class="note">${rough?'Some of this uses general chemistry rules, so treat it as a good guess, not a lab result. ':''}Real results depend on temperature, amounts and whether things are lumps or powders. Many of these elements are dangerous, so leave it to the stick man.</p>`}
+function openReal(){const r=G.rec.some(x=>by[x])?G.rec:G.last||[];if(!r.length)return;$('realt').innerHTML=real(r);$('real').hidden=false;$('real').scrollTop=0;$('shut').focus()}
 /* ---------- controls ---------- */
+addEventListener('keydown',e=>{if(e.key==='Escape')$('real').hidden=true});
 const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/Z,(e.clientY-r.top)/Z-(cv.height/dpr/Z-34)]};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();wake();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=at(e);let r={x,y},m=24/Z;for(const b of B)b.p.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y)-p.r;if(d<m){m=d;r.b=b;r.i=i}});ptr.set(e.pointerId,r)});
 cv.addEventListener('pointermove',e=>{const r=ptr.get(e.pointerId);if(r)[r.x,r.y]=at(e)});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>ptr.delete(e.pointerId));
@@ -326,7 +569,7 @@ function paint(){const ne=G.rec.filter(r=>by[r]).length,nm=G.rec.length-ne,busy=
   $('who').textContent='Subject '+G.n;$('log').innerHTML=G.h;
   $('rec').innerHTML=G.rec.length?G.rec.map(r=>by[r]?`<span style="background:${by[r].c}">${by[r].n}</span>`:`<i>${M[r][1]}</i>`).join('<i>&rarr;</i>')+(work?`<i>&rarr; ${M[work.m][0].toLowerCase()}...</i>`:''):`<i>${tip||'Flask empty. Add an element. The order you do things in matters.'}</i>`;$('rec').scrollLeft=G.rec.length?1e4:0;
   document.querySelectorAll('[data-m]').forEach(b=>b.disabled=busy||!ne||nm>5);document.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('in',G.rec.includes(b.dataset.s));b.classList.toggle('seen',G.seen.includes(b.dataset.s))});
-  $('go').disabled=busy||!ne;$('empty').disabled=busy||!ne;$('next').disabled=!!needle}
+  $('go').disabled=busy||!ne;$('empty').disabled=busy||!ne;$('next').disabled=!!needle;$('why').disabled=!ne&&!G.last}
 function status(){const b=subj();if(!b)return;const n=b.br.length+1,o=c=>b.on.has(c);let s='Stable',bad=1;
   if(n>1)s=`In ${n} pieces`;else if(b.char>330)s='Burnt';else if(b.char)s='On fire';else if(b.ice>0)s='Frozen';else if(o('boom'))s='About to blow';else if(o('melt'))s='Melting';else if(o('fade'))s='Disappearing';else if(b.limp)s='Unconscious';else if(b.stun)s='Stunned';else if(b.d.length)s='Alive, with side effects';else bad=0;
   $('state').textContent=s;$('state').className=bad?'bad':''}
@@ -334,7 +577,7 @@ function fresh(){B=B.filter(b=>b.k==='box');needle=null;const m=man(W*.62,TOP*.5
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;wake();const d=b.dataset;
   if(d.s){if(work||needle)return;const i=G.rec.indexOf(d.s);if(i>=0){if(i===G.rec.length-1)G.rec.pop();else return}else if(G.rec.filter(r=>by[r]).length<4){G.rec.push(d.s);tone([260+by[d.s].z*4],'sine')}save();paint()}
   else if(d.m){work={m:d.m,t:70};tone({stir:[300,340],heat:[120,140,160],freeze:[1200,1500],shake:[200,260,200,260],zap:[1700,200,1500],spin:[300,400,500]}[d.m],d.m==='zap'?'sawtooth':'sine');paint()}
-  else if(b.id==='go')inject();else if(b.id==='empty'){G.rec=[];save();paint()}
+  else if(b.id==='why')openReal();else if(b.id==='shut')$('real').hidden=true;else if(b.id==='go')inject();else if(b.id==='empty'){G.rec=[];save();paint()}
   else if(b.id==='next'){G.n++;G.h='';fresh();save();paint()}});
 /* ---------- start ---------- */
 const save=()=>{try{localStorage.setItem('test-subject-1',JSON.stringify(G))}catch(e){}};
@@ -343,7 +586,7 @@ function start(d){let s=d&&d.rec?d:null;if(!s)try{s=JSON.parse(localStorage.getI
   size();fresh();new ResizeObserver(size).observe($('view'));paint();requestAnimationFrame(loop)}
 let lt=0,acc=0;function loop(t){acc+=Math.min(50,t-lt||16);lt=t;let n=0;while(acc>=16.600&&n++<3){step();acc-=16.600}draw();requestAnimationFrame(loop)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>G);if(hot?.ready)hot.ready(start);else start(hot?.data??{});
-window.lab={step,react,subj,fresh,parts,E,RX,get B(){return B},get G(){return G},get W(){return W}};
+window.lab={step,react,subj,fresh,parts,E,RX,pair,real,PR,get B(){return B},get G(){return G},get W(){return W}};
 }
 </script>
 </body>
